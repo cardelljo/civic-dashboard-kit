@@ -205,7 +205,7 @@ values = extract_metrics(
 | Module | What it does |
 |---|---|
 | `ui/GeographyTag.tsx` | Generic area-level chip, named by a dashboard-supplied `JurisdictionConfig`, with notes available on tap or keyboard focus. Also accepted through `SourceLine`'s `geography` slot. |
-| `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
+| `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) `ShareTargets` (adds that button to every `.stat-card` heading on a page, without editing each card) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
 | `ui/officeTerms.ts` | Officeholder-term markers for trend charts (`termMarkers`, `decimalYear`, `OfficeholderConfig`). Pure placement arithmetic: the dashboard supplies its own terms keyed by its own geography ids and draws the markers in its chart library. |
 | `census.py` | Census ACS (detail + subject tables; county/tract/MSA/place) and BLS time series. No API key required at moderate volumes. |
 | `fred.py` | FRED (Federal Reserve Economic Data) series-observations client. Drops FRED's `.` missing-value sentinel rather than parsing it as zero. Free API key. |
@@ -323,6 +323,12 @@ footer line, so it still says where the data lives after it travels without the
 link. The button marks itself `data-share-ignore`, so it stays out of the picture;
 mark anything else to leave out the same way. Pass `image={false}` for a block that
 does not picture well alone.
+
+To cover a whole page without editing each card, mount `<ShareTargets />` once
+(next to `ShareHashScroller`). It finds each `.stat-card` with a heading, gives it
+an id made from the heading if it has none, and puts a small `ShareButton` after
+the heading. A heading-made id changes if the heading is reworded, so give a card
+an explicit `id` when its link must stay stable. `data-share="off"` leaves a card out.
 
 ### `SourceLine` — the standard attribution line
 

@@ -32,6 +32,8 @@ export type ShareButtonProps = {
   siteName?: string;
   /** Background behind the pictured block. Default white. */
   imageBackground?: string;
+  /** `sm` sits inline after a card heading without growing its line. */
+  size?: 'md' | 'sm';
   className?: string;
 };
 
@@ -99,11 +101,13 @@ export default function ShareButton({
   image = true,
   siteName,
   imageBackground,
+  size = 'md',
   className,
 }: ShareButtonProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+  const [alignLeft, setAlignLeft] = useState(false);
   const [canShareLink, setCanShareLink] = useState(false);
   const [canShareFiles, setCanShareFiles] = useState(false);
   const imageRef = useRef<Promise<Blob> | null>(null);
@@ -166,6 +170,9 @@ export default function ShareButton({
   const toggle = () => {
     setStatus(null);
     if (!open) {
+      // Open toward whichever side has room for the menu.
+      const rect = rootRef.current?.getBoundingClientRect();
+      setAlignLeft(rect ? rect.right < 224 : false);
       imageRef.current = null; // the block may have changed since last time
       // Defer so the menu paints before the DOM clone starts.
       window.setTimeout(() => startImage(), 0);
@@ -250,15 +257,17 @@ export default function ShareButton({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         title="Share"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+        className={`inline-flex items-center justify-center rounded-full ${
+          size === 'sm' ? '-my-1.5 h-8 w-8' : 'h-9 w-9'
+        } text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400`}
       >
-        <Share2 aria-hidden="true" className="h-[18px] w-[18px]" />
+        <Share2 aria-hidden="true" className={size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]'} />
       </button>
       {open && (
         <span
           id={menuId}
           role="menu"
-          className="absolute right-0 top-full z-40 mt-1 block w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left normal-case tracking-normal shadow-lg"
+          className={`absolute ${alignLeft ? 'left-0' : 'right-0'} top-full z-40 mt-1 block w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-left normal-case tracking-normal shadow-lg`}
         >
           {canShareLink ? (
             <button type="button" role="menuitem" className={item} onClick={onShareLink}>

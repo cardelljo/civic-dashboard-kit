@@ -70,9 +70,10 @@ export default function ShareHashScroller({ offset }: ShareHashScrollerProps) {
 
     const land = () => {
       cancel();
-      const el = jump();
-      if (!el) return;
-      // Charts and maps keep resizing for a moment after load.
+      // The block may not exist yet (ShareTargets gives cards their ids after
+      // hydration), and charts and maps keep resizing for a moment after load,
+      // so jump now and again shortly.
+      jump();
       timers.push(window.setTimeout(jump, 350));
       timers.push(
         window.setTimeout(() => {

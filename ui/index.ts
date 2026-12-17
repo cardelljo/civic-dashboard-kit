@@ -38,3 +38,5 @@ export type { ShareHashScrollerProps } from './share/ShareHashScroller';
 export { renderShareImage } from './share/shareImage';
 export type { ShareImageOptions } from './share/shareImage';
 export { blockUrl, imageFileName, CAPTURE_ATTR, IGNORE_ATTR } from './share/shareUtils';
+export { default as ShareTargets, slugify } from './share/ShareTargets';
+export type { ShareTargetsProps } from './share/ShareTargets';

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ShareButton, blockUrl, imageFileName } from '../../ui';
+import { ShareButton, ShareTargets, blockUrl, imageFileName, slugify } from '../../ui';
 import { findAnchor, findCaptureTarget, footerText } from '../../ui/share/shareUtils';
 
 afterEach(() => {
@@ -92,5 +92,43 @@ describe('ShareButton', () => {
     fireEvent.click(screen.getByRole('button', { name: /Share:/ }));
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+describe('ShareTargets', () => {
+  it('slugs headings like GitHub anchors', () => {
+    expect(slugify('Jail Population, 2024–2026')).toBe('jail-population-2024-2026');
+    expect(slugify('—')).toBe('block');
+  });
+
+  it('adds one button per card heading, keeps existing ids, de-duplicates new ones', async () => {
+    document.body.innerHTML = '';
+    const { container } = render(
+      <main>
+        <div className="stat-card" id="kept"><h3>Peer jail rates</h3></div>
+        <div className="stat-card"><h3>Daily cost</h3></div>
+        <div className="stat-card"><h3>Daily cost</h3></div>
+        <div className="stat-card"><p>No heading, no button</p></div>
+        <div className="stat-card" data-share="off"><h3>Opted out</h3></div>
+        <div className="stat-card"><h3>Outer</h3><div className="stat-card"><h4>Inner</h4></div></div>
+        <ShareTargets />
+      </main>,
+    );
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const ids = Array.from(container.querySelectorAll('.stat-card')).map((c) => c.id);
+    expect(ids).toEqual(['kept', 'daily-cost', 'daily-cost-2', '', '', 'outer', 'inner']);
+    const labels = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(labels).toEqual([
+      'Share: Peer jail rates',
+      'Share: Daily cost',
+      'Share: Daily cost',
+      'Share: Outer',
+      'Share: Inner',
+    ]);
+    // Each button sits inside its own card's heading.
+    expect(container.querySelector('#kept h3 [data-share-slot] button')).toBeTruthy();
+    expect(container.querySelector('#kept')?.hasAttribute('data-share-capture')).toBe(true);
   });
 });
