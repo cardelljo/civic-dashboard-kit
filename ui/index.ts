@@ -29,3 +29,12 @@ export type { StoryboardModalProps } from './storyboard/StoryboardModal';
 
 export * from './storyboard/types';
 export * from './storyboard';
+
+// Sharing: a link straight to one block, and a picture of it.
+export { default as ShareButton } from './share/ShareButton';
+export type { ShareButtonProps } from './share/ShareButton';
+export { default as ShareHashScroller } from './share/ShareHashScroller';
+export type { ShareHashScrollerProps } from './share/ShareHashScroller';
+export { renderShareImage } from './share/shareImage';
+export type { ShareImageOptions } from './share/shareImage';
+export { blockUrl, imageFileName, CAPTURE_ATTR, IGNORE_ATTR } from './share/shareUtils';

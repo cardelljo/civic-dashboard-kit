@@ -205,6 +205,7 @@ values = extract_metrics(
 | Module | What it does |
 |---|---|
 | `ui/GeographyTag.tsx` | Generic area-level chip, named by a dashboard-supplied `JurisdictionConfig`, with notes available on tap or keyboard focus. Also accepted through `SourceLine`'s `geography` slot. |
+| `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
 | `ui/officeTerms.ts` | Officeholder-term markers for trend charts (`termMarkers`, `decimalYear`, `OfficeholderConfig`). Pure placement arithmetic: the dashboard supplies its own terms keyed by its own geography ids and draws the markers in its chart library. |
 | `census.py` | Census ACS (detail + subject tables; county/tract/MSA/place) and BLS time series. No API key required at moderate volumes. |
 | `fred.py` | FRED (Federal Reserve Economic Data) series-observations client. Drops FRED's `.` missing-value sentinel rather than parsing it as zero. Free API key. |
@@ -298,6 +299,30 @@ A chip with a note opens on tap/click or keyboard focus; blur or Escape dismisse
 the note. A chip without a note is plain text. Missing config entries display the
 generic level name, and unknown runtime levels display "Unknown geography".
 The existing `geography="..."` string form of `SourceLine` remains supported.
+
+### `ShareButton` — link to a block, or send a picture of it
+
+```tsx
+import { ShareButton, ShareHashScroller } from 'civic-dashboard-kit';
+
+// once per page (a layout is fine)
+<ShareHashScroller />
+
+// inside any element with an id; the image is the nearest
+// `data-share-capture` ancestor, else that element
+<div id="jail-peers" data-share-capture>
+  <h3>Jail rates, peer counties <ShareButton title="Jail rates, peer counties" /></h3>
+  <Chart />
+</div>
+```
+
+It renders one icon and no text. The menu offers **Share link** (where the Web
+Share API exists) or **Copy link**, **Share image** (where the browser can share
+files, i.e. most phones) and **Download image**. The image carries its link in a
+footer line, so it still says where the data lives after it travels without the
+link. The button marks itself `data-share-ignore`, so it stays out of the picture;
+mark anything else to leave out the same way. Pass `image={false}` for a block that
+does not picture well alone.
 
 ### `SourceLine` — the standard attribution line
 
