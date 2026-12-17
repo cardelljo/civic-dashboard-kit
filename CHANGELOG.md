@@ -42,6 +42,13 @@ able to tell at a glance whether a release concerns it.
 
 ### Added — TypeScript half
 
+- `ShareButton`, `ShareTargets` and `ShareHashScroller` (`ui/share/`): share a link to
+  one block of a dashboard, and share or download a PNG of it with its link printed
+  underneath. `ShareTargets` adds the button to every `.stat-card` heading on a page.
+  One icon, no added text. New runtime dependency `html-to-image` (loaded on tap); `react-dom` is now a
+  declared peer.
+  Additive; consumers pick it up with a pin bump.
+
 - `termMarkers`, `decimalYear` and the `OfficeholderConfig` types (`ui/officeTerms.ts`):
   neutral officeholder-term markers for trend charts (a dotted line at each change,
   the name above each term). Jurisdiction-neutral: dashboards supply their own terms
