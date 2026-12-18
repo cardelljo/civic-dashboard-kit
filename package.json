@@ -19,10 +19,18 @@
   "types": "ui/index.ts",
   "exports": {
     ".": "./ui/index.ts",
+    "./checks/rendered-copy": {
+      "types": "./checks/rendered-copy.d.mts",
+      "default": "./checks/rendered-copy.mjs"
+    },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "check-rendered-copy": "checks/rendered-copy.mjs"
+  },
   "files": [
-    "ui"
+    "ui",
+    "checks"
   ],
   "sideEffects": false,
   "scripts": {

@@ -6,6 +6,16 @@ able to tell at a glance whether a release concerns it.
 
 ## [Unreleased]
 
+### Added — TypeScript half
+
+- `checks/rendered-copy.mjs` (bin `check-rendered-copy`, export
+  `civic-dashboard-kit/checks/rendered-copy`): the redesign's Phase 0 check, moved
+  from 901economy's `scripts/check_rendered_copy.mjs` so all three dashboards run one
+  rule set. Run after a static export (`npx check-rendered-copy out`); it fails on job
+  numbers, "this session", repo and data file names, fetch-log talk, `[Placeholder`
+  copy, review stamps and research notes in visible page text. `package.json` now
+  ships `checks/` beside `ui/`.
+
 ### Added — Python half
 
 - `toolkit.pipeline.runner`: optional `PIPELINE_RUNNER_TOKEN`. When set, `/run/...`
