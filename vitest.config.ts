@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['tests/ui/**/*.test.tsx'],
+    include: ['tests/ui/**/*.test.tsx', 'tests/checks/**/*.test.ts'],
   },
 });

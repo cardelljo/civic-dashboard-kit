@@ -206,6 +206,7 @@ values = extract_metrics(
 |---|---|
 | `ui/GeographyTag.tsx` | Generic area-level chip, named by a dashboard-supplied `JurisdictionConfig`, with notes available on tap or keyboard focus. Also accepted through `SourceLine`'s `geography` slot. |
 | `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) `ShareTargets` (adds that button to every `.stat-card` heading on a page, without editing each card) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
+| `checks/rendered-copy.mjs` | Redesign Phase 0 check, as the `check-rendered-copy` bin: fails when a static export's visible text shows internal working language (job numbers, "this session", repo or data file names, fetch-log talk, placeholder copy, review stamps). Also exports `RULES`, `visibleText`, `findProblems` and `checkDir`. |
 | `ui/officeTerms.ts` | Officeholder-term markers for trend charts (`termMarkers`, `decimalYear`, `OfficeholderConfig`). Pure placement arithmetic: the dashboard supplies its own terms keyed by its own geography ids and draws the markers in its chart library. |
 | `census.py` | Census ACS (detail + subject tables; county/tract/MSA/place) and BLS time series. No API key required at moderate volumes. |
 | `fred.py` | FRED (Federal Reserve Economic Data) series-observations client. Drops FRED's `.` missing-value sentinel rather than parsing it as zero. Free API key. |

@@ -288,6 +288,18 @@ when its gate clears or the user asks for it directly.
 
 ## Done — dated log
 
+### 2026-12-18 — Rendered-copy check shared (`checks/rendered-copy.mjs`)
+
+- [x] Owner's call (2026-12-17, project thread "Reconcile original redesign plan with
+  today"): the Phase 0 trust-sweep check moves into the kit so Justice and Education
+  run the same rules as Economy. Copied from 901economy `scripts/check_rendered_copy.mjs`
+  and its tests unchanged, plus `checkDir()`, an optional rule list, and a bin entry that
+  works through `node_modules/.bin` symlinks. Three consumers once wired, which meets
+  the rule of three (`docs/ARCHITECTURE.md` §7.2). Verified: vitest 81 passed (23 for
+  the check; deleting the job-number rule turns 2 red), `tsc --noEmit` clean, the bin
+  exits 1 on a planted "job #3" and 0 on clean pages. Next: each dashboard depends on it
+  and drops or skips its own copy.
+
 ### 2026-11-21 — TDOE file-pull reference resource
 
 - [x] Add [TDOE file pulls](TDOE_FILE_PULLS.md) to the README resource index,
