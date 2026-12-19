@@ -288,6 +288,16 @@ when its gate clears or the user asks for it directly.
 
 ## Done — dated log
 
+### 2026-12-19 — Shared feedback form (`ui/feedback/FeedbackBand`)
+
+Cardell wants the dashboards to work as a community project, with one way for people
+to send ideas, data requests, corrections and their own experience. `FeedbackBand`
+is one band and form for all three sites; it posts form-encoded (no CORS preflight)
+to one n8n intake kept in civic-dashboard-pipeline `n8n/`, which saves to one Google
+Sheet and sends a twice-daily digest email instead of one per entry. Renders nothing
+until a dashboard passes `endpoint`, so sites can adopt it before the webhook is live.
+Usage analytics (Umami) were considered and parked by Cardell the same day.
+
 ### 2026-12-18 — Rendered-copy check shared (`checks/rendered-copy.mjs`)
 
 - [x] Owner's call (2026-12-17, project thread "Reconcile original redesign plan with

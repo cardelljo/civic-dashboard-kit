@@ -40,3 +40,14 @@ export type { ShareImageOptions } from './share/shareImage';
 export { blockUrl, imageFileName, CAPTURE_ATTR, IGNORE_ATTR } from './share/shareUtils';
 export { default as ShareTargets, slugify } from './share/ShareTargets';
 export type { ShareTargetsProps } from './share/ShareTargets';
+
+// Feedback: a "help build this" band with a form that posts to a webhook.
+export { default as FeedbackBand } from './feedback/FeedbackBand';
+export type { FeedbackBandProps } from './feedback/FeedbackBand';
+export {
+  FEEDBACK_KINDS,
+  FEEDBACK_SOURCES,
+  feedbackBody,
+  validateFeedback,
+} from './feedback/feedbackUtils';
+export type { FeedbackInput, FeedbackKind } from './feedback/feedbackUtils';
