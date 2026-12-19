@@ -8,6 +8,10 @@ able to tell at a glance whether a release concerns it.
 
 ### Added — TypeScript half
 
+- `ui/feedback/FeedbackBand` (+ `feedbackBody`, `validateFeedback`, `FEEDBACK_KINDS`,
+  `FEEDBACK_SOURCES`): one feedback form for every dashboard, posting to one shared
+  n8n intake (civic-dashboard-pipeline `n8n/`). Nothing renders until a dashboard
+  passes its `endpoint`.
 - `checks/rendered-copy.mjs` (bin `check-rendered-copy`, export
   `civic-dashboard-kit/checks/rendered-copy`): the redesign's Phase 0 check, moved
   from 901economy's `scripts/check_rendered_copy.mjs` so all three dashboards run one
