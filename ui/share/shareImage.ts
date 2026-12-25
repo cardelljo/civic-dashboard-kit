@@ -38,33 +38,54 @@ export async function renderShareImage(node: HTMLElement, opts: ShareImageOption
   });
 
   const pad = 20 * ratio;
-  const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  const creditFont = `700 ${13 * ratio}px ${font}`;
-  // Without a credit the link keeps its original weight; with one it steps back.
-  const linkFont = opts.credit ? `400 ${12 * ratio}px ${font}` : `600 ${13 * ratio}px ${font}`;
-  const creditLineH = 18 * ratio;
-  const linkLineH = 17 * ratio;
+  const family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const credited = Boolean(opts.credit);
 
   // Measure on a scratch context so the footer's height is known before drawing.
   const scratch = document.createElement('canvas').getContext('2d');
   if (!scratch) throw new Error('Canvas is not available');
-  const wrap = (text: string, f: string) => {
+  const widthAt = (text: string, f: string) => {
     scratch.font = f;
-    return wrapText(text, shot.width, (t) => scratch.measureText(t).width);
+    return scratch.measureText(text).width;
   };
-  const creditLines = opts.credit ? wrap(opts.credit, creditFont) : [];
-  // "Powered by … · link" on one line when it fits; otherwise the two parts
-  // on their own lines, so a wrap never strands the separator.
-  let linkLines = wrap(linkLine(opts.footer, opts.poweredBy), linkFont);
-  if (opts.poweredBy && linkLines.length > 1) {
-    linkLines = [...wrap(opts.poweredBy, linkFont), ...wrap(opts.footer, linkFont)];
-  }
-  const textH = creditLines.length * creditLineH + linkLines.length * linkLineH;
-  const footerH = Math.max(36 * ratio, textH + 14 * ratio);
+  const wrap = (text: string, f: string) => wrapText(text, shot.width, (t) => widthAt(t, f));
+  // The largest size from `sizes` at which `text` fits on one line, else the smallest.
+  const fit = (text: string, weight: number, sizes: number[]) => {
+    for (const px of sizes) {
+      const f = `${weight} ${px * ratio}px ${family}`;
+      if (widthAt(text, f) <= shot.width) return { f, px };
+    }
+    const px = sizes[sizes.length - 1];
+    return { f: `${weight} ${px * ratio}px ${family}`, px };
+  };
 
+  // The credit stays small so the picture, not the footer, fills the image:
+  // one line where it fits (stepping down to 9px), wrapped only past that.
+  const credit = opts.credit ? fit(opts.credit, 700, [11, 10, 9]) : null;
+  const creditLines = credit ? wrap(opts.credit as string, credit.f) : [];
+  // "Powered by … · link" on one line when it fits; otherwise the two parts
+  // on their own lines, so a wrap never strands the separator. Without a
+  // credit the link keeps its original size and weight.
+  const joined = linkLine(opts.footer, opts.poweredBy);
+  // The link is never larger than the credit above it (9px at the least).
+  const linkMax = credit ? Math.max(9, credit.px - 1) : 13;
+  const link = credited
+    ? fit(joined, 400, [10, 9].filter((px) => px <= linkMax))
+    : { f: `600 ${13 * ratio}px ${family}`, px: 13 };
+  let linkLines = wrap(joined, link.f);
+  if (opts.poweredBy && linkLines.length > 1) {
+    linkLines = [...wrap(opts.poweredBy, link.f), ...wrap(opts.footer, link.f)];
+  }
+  const creditLineH = (credit ? credit.px + 3 : 0) * ratio;
+  const linkLineH = (link.px + 3) * ratio;
+  const textH = creditLines.length * creditLineH + linkLines.length * linkLineH;
+
+  // Hairline just under the picture, then the text, then a small margin.
+  const lineY = pad + shot.height + (credited ? 8 : 10) * ratio;
+  const textTop = lineY + (credited ? 6 : 8) * ratio;
   const out = document.createElement('canvas');
   out.width = shot.width + pad * 2;
-  out.height = shot.height + pad * 2 + footerH;
+  out.height = Math.round(textTop + textH + (credited ? 10 : 12) * ratio);
   const ctx = out.getContext('2d');
   if (!ctx) throw new Error('Canvas is not available');
 
@@ -72,20 +93,20 @@ export async function renderShareImage(node: HTMLElement, opts: ShareImageOption
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(shot, pad, pad);
 
-  // Footer: a hairline, then the credit (if any), then the link.
-  const lineY = pad + shot.height + pad / 2;
   ctx.fillStyle = '#e2e8f0';
   ctx.fillRect(pad, lineY, shot.width, Math.max(1, ratio));
   ctx.textBaseline = 'middle';
-  let y = lineY + (footerH - textH) / 2 + ratio;
-  ctx.fillStyle = '#1e293b';
-  ctx.font = creditFont;
-  for (const l of creditLines) {
-    ctx.fillText(l, pad, y + creditLineH / 2, shot.width);
-    y += creditLineH;
+  let y = textTop;
+  if (credit) {
+    ctx.fillStyle = '#1e293b';
+    ctx.font = credit.f;
+    for (const l of creditLines) {
+      ctx.fillText(l, pad, y + creditLineH / 2, shot.width);
+      y += creditLineH;
+    }
   }
   ctx.fillStyle = '#475569';
-  ctx.font = linkFont;
+  ctx.font = link.f;
   for (const l of linkLines) {
     ctx.fillText(l, pad, y + linkLineH / 2, shot.width);
     y += linkLineH;

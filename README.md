@@ -337,8 +337,9 @@ the link with an optional "powered by" in front:
 </ShareCredit>
 ```
 
-Both lines wrap to the picture's width, so a narrow phone card keeps the whole
-credit. A `credit` or `poweredBy` prop on one `ShareButton` overrides the wrapper.
+The footer stays small so the picture fills the image: the credit is 11px bold and
+steps down to 9px to stay on one line, and wraps only past that, so a narrow phone
+card keeps the whole credit. A `credit` or `poweredBy` prop on one `ShareButton` overrides the wrapper.
 Without `ShareCredit` the footer is the link alone, as before.
 
 To cover a whole page without editing each card, mount `<ShareTargets />` once
