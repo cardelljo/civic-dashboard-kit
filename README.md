@@ -205,7 +205,7 @@ values = extract_metrics(
 | Module | What it does |
 |---|---|
 | `ui/GeographyTag.tsx` | Generic area-level chip, named by a dashboard-supplied `JurisdictionConfig`, with notes available on tap or keyboard focus. Also accepted through `SourceLine`'s `geography` slot. |
-| `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) `ShareTargets` (adds that button to every `.stat-card` heading on a page, without editing each card) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
+| `ui/share/` | `ShareButton` (one icon; menu to share or copy a link to the block, and share or download a PNG of it with its link printed underneath) `ShareCredit` (sets a bold credit line and a "powered by" for every share image under it) `ShareTargets` (adds that button to every `.stat-card` heading on a page, without editing each card) and `ShareHashScroller` (lands a shared `#block` link after charts finish laying out). Image rendering via `html-to-image`, loaded only on tap. |
 | `ui/feedback/` | `FeedbackBand`: a "help build this dashboard" band with a feedback form behind one button (kind of input, message, what brought them, optional email and updates opt-in, plus the page and section). Posts form-encoded to one shared webhook (civic-dashboard-pipeline's `n8n/dashboard-feedback.json`); renders nothing without an `endpoint`. Honeypot field for bots. |
 | `checks/rendered-copy.mjs` | Redesign Phase 0 check, as the `check-rendered-copy` bin: fails when a static export's visible text shows internal working language (job numbers, "this session", repo or data file names, fetch-log talk, placeholder copy, review stamps). Also exports `RULES`, `visibleText`, `findProblems` and `checkDir`. |
 | `ui/officeTerms.ts` | Officeholder-term markers for trend charts (`termMarkers`, `decimalYear`, `OfficeholderConfig`). Pure placement arithmetic: the dashboard supplies its own terms keyed by its own geography ids and draws the markers in its chart library. |
@@ -325,6 +325,22 @@ footer line, so it still says where the data lives after it travels without the
 link. The button marks itself `data-share-ignore`, so it stays out of the picture;
 mark anything else to leave out the same way. Pass `image={false}` for a block that
 does not picture well alone.
+
+To credit the dashboard on every image, wrap the page once in `ShareCredit` (a root
+layout is the place). The image footer then reads, in two lines, a bold credit and
+the link with an optional "powered by" in front:
+
+```tsx
+<ShareCredit credit="901 Education · Stand for Children Tennessee" poweredBy="Powered by Bluff City Tech">
+  {children}
+  <ShareTargets />
+</ShareCredit>
+```
+
+The footer stays small so the picture fills the image: the credit is 11px bold and
+steps down to 9px to stay on one line, and wraps only past that, so a narrow phone
+card keeps the whole credit. A `credit` or `poweredBy` prop on one `ShareButton` overrides the wrapper.
+Without `ShareCredit` the footer is the link alone, as before.
 
 To cover a whole page without editing each card, mount `<ShareTargets />` once
 (next to `ShareHashScroller`). It finds each `.stat-card` with a heading, gives it

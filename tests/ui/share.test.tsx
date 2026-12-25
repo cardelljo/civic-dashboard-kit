@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ShareButton, ShareTargets, blockUrl, imageFileName, slugify } from '../../ui';
-import { findAnchor, findCaptureTarget, footerText } from '../../ui/share/shareUtils';
+import { ShareButton, ShareCredit, ShareTargets, blockUrl, imageFileName, slugify } from '../../ui';
+import * as shareImage from '../../ui/share/shareImage';
+import { findAnchor, findCaptureTarget, footerText, linkLine, wrapText } from '../../ui/share/shareUtils';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -26,6 +27,21 @@ describe('share helpers', () => {
 
   it('prints the link without protocol in the image footer', () => {
     expect(footerText('https://www.901economy.org/#pilot')).toBe('901economy.org/#pilot');
+  });
+
+  it('wraps footer text at spaces and keeps a long link whole', () => {
+    const measure = (t: string) => t.length; // one unit per character
+    expect(wrapText('901 Justice · Justice & Safety Alliance', 20, measure))
+      .toEqual(['901 Justice ·', 'Justice & Safety', 'Alliance']);
+    expect(wrapText('see a-very-long-link.example/path#block', 10, measure))
+      .toEqual(['see', 'a-very-long-link.example/path#block']);
+    expect(wrapText('', 10, measure)).toEqual([]);
+  });
+
+  it('puts the powered-by line before the link, or shows the link alone', () => {
+    expect(linkLine('901economy.org/#pilot', 'Powered by Bluff City Tech'))
+      .toBe('Powered by Bluff City Tech · 901economy.org/#pilot');
+    expect(linkLine('901economy.org/#pilot')).toBe('901economy.org/#pilot');
   });
 
   it('finds the nearest id for the link and the marked card for the image', () => {
@@ -85,6 +101,48 @@ describe('ShareButton', () => {
     });
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}${window.location.pathname}#pilot`);
     expect(screen.getByRole('status').textContent).toContain('Link copied');
+  });
+
+  it('prints the nearest ShareCredit on the image, and a prop overrides it', async () => {
+    const spy = vi.spyOn(shareImage, 'renderShareImage').mockResolvedValue(new Blob());
+    render(
+      <ShareCredit credit="901 Education · Stand for Children Tennessee" poweredBy="Powered by Bluff City Tech">
+        <section id="reading">
+          <ShareButton title="Reading" />
+        </section>
+        <section id="pilot">
+          <ShareButton title="PILOTs" credit="901 Economy" />
+        </section>
+      </ShareCredit>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share: Reading' }));
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(spy.mock.calls[0][1]).toMatchObject({
+      credit: '901 Education · Stand for Children Tennessee',
+      poweredBy: 'Powered by Bluff City Tech',
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share: PILOTs' }));
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(spy.mock.calls[1][1]).toMatchObject({ credit: '901 Economy', poweredBy: 'Powered by Bluff City Tech' });
+  });
+
+  it('leaves the credit off without a ShareCredit', async () => {
+    const spy = vi.spyOn(shareImage, 'renderShareImage').mockResolvedValue(new Blob());
+    render(
+      <section id="jail">
+        <ShareButton title="Jail" />
+      </section>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share: Jail' }));
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(spy.mock.calls[0][1].credit).toBeUndefined();
+    expect(spy.mock.calls[0][1].poweredBy).toBeUndefined();
   });
 
   it('closes on Escape', () => {
