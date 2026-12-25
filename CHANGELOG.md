@@ -8,6 +8,12 @@ able to tell at a glance whether a release concerns it.
 
 ### Added — TypeScript half
 
+- `ui/share/ShareCredit` (+ `useShareCredit`, `wrapText`, `linkLine`): a share
+  image's footer can now carry a bold credit line (the dashboard and its host) above
+  the link, with an optional "powered by" in front of the link. Set once per
+  dashboard by wrapping the root layout; `ShareButton` also takes `credit` and
+  `poweredBy` props. Footer lines wrap to the picture's width. Without
+  `ShareCredit`, images keep the link-only footer.
 - `ui/feedback/FeedbackBand` (+ `feedbackBody`, `validateFeedback`, `FEEDBACK_KINDS`,
   `FEEDBACK_SOURCES`): one feedback form for every dashboard, posting to one shared
   n8n intake (civic-dashboard-pipeline `n8n/`). Nothing renders until a dashboard

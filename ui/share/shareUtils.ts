@@ -54,3 +54,33 @@ export function imageFileName(title: string, prefix?: string): string {
 export function footerText(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/^www\./, '');
 }
+
+/**
+ * Break `text` into lines no wider than `maxWidth`, at spaces. A single word
+ * wider than the line (a long link) gets a line of its own rather than being
+ * cut. `measure` is the canvas's measureText width, injected so this stays
+ * testable without a canvas.
+ */
+export function wrapText(text: string, maxWidth: number, measure: (s: string) => number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (!line || measure(next) <= maxWidth) {
+      line = next;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * The footer's second line: "Powered by … · link", or the link alone.
+ */
+export function linkLine(link: string, poweredBy?: string): string {
+  return poweredBy ? `${poweredBy} · ${link}` : link;
+}

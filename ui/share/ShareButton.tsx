@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, Download, Link, Share2 } from 'lucide-react';
 import { renderShareImage } from './shareImage';
+import { useShareCredit } from './ShareCredit';
 import {
   IGNORE_ATTR,
   blockUrl,
@@ -32,6 +33,12 @@ export type ShareButtonProps = {
   siteName?: string;
   /** Background behind the pictured block. Default white. */
   imageBackground?: string;
+  /**
+   * Bold credit line on the image. Defaults to the nearest `ShareCredit`.
+   */
+  credit?: string;
+  /** Printed before the link on the image. Defaults to the nearest `ShareCredit`. */
+  poweredBy?: string;
   /** `sm` sits inline after a card heading without growing its line. */
   size?: 'md' | 'sm';
   className?: string;
@@ -87,7 +94,8 @@ function isAbort(err: unknown): boolean {
  *  - **Download image**: saves the same PNG.
  *
  * The picture is the nearest ancestor marked `data-share-capture`, else the
- * linked element, with a footer line naming its link. The button and its menu
+ * linked element, with a footer naming its link (and, under `ShareCredit`,
+ * the dashboard and its host). The button and its menu
  * carry `data-share-ignore`, so they stay out of the picture. Rendering starts
  * when the menu opens, so the file is usually ready by the time "Share image"
  * is tapped -- Safari only allows sharing a file close to the tap.
@@ -101,9 +109,14 @@ export default function ShareButton({
   image = true,
   siteName,
   imageBackground,
+  credit,
+  poweredBy,
   size = 'md',
   className,
 }: ShareButtonProps) {
+  const inherited = useShareCredit();
+  const imageCredit = credit ?? inherited.credit;
+  const imagePoweredBy = poweredBy ?? inherited.poweredBy;
   const rootRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>(null);
@@ -157,6 +170,8 @@ export default function ShareButton({
       if (!target || !url) return null;
       imageRef.current = renderShareImage(target, {
         footer: footerText(url),
+        credit: imageCredit,
+        poweredBy: imagePoweredBy,
         background: imageBackground,
       });
       // A failed render should be retried on the next tap, not cached.
@@ -165,7 +180,7 @@ export default function ShareButton({
       });
     }
     return imageRef.current;
-  }, [anchorId, image, imageBackground, resolveUrl]);
+  }, [anchorId, image, imageBackground, imageCredit, imagePoweredBy, resolveUrl]);
 
   const toggle = () => {
     setStatus(null);
