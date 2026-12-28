@@ -288,6 +288,17 @@ when its gate clears or the user asks for it directly.
 
 ## Done — dated log
 
+### 2026-12-24 — Credit line on share images (`ui/share/ShareCredit`)
+
+Share images printed only the page link, so a picture that travelled named no
+dashboard or host. `ShareCredit` adds a bold credit line above the link and a
+"powered by" before it, set once per dashboard (owner's wording, Dec 24: dashboard
+name plus its host, then "Powered by Bluff City Tech"). Lines wrap to the image
+width; a wrap puts "powered by" and the link on separate lines rather than strand
+the separator. Checked by rendering sample footers at phone and desktop widths with
+a Node canvas (not a browser). Each dashboard adopts it in its root layout after
+bumping its pin.
+
 ### 2026-12-19 — Shared feedback form (`ui/feedback/FeedbackBand`)
 
 Cardell wants the dashboards to work as a community project, with one way for people
